@@ -1,0 +1,289 @@
+# -*- coding: utf-8 -*-
+"""
+Практическая работа 1.
+Все варианты (1–4) в одном консольном приложении.
+"""
+
+
+# ============================================================
+# ОБЩИЕ ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+# ============================================================
+
+def get_float(prompt: str, allow_negative: bool = True) -> float:
+    """Запрашивает число с плавающей точкой с проверкой."""
+    while True:
+        raw = input(prompt).strip().replace(",", ".")
+        try:
+            value = float(raw)
+            if not allow_negative and value < 0:
+                print("Ошибка: значение не может быть отрицательным. Попробуйте снова.")
+                continue
+            return value
+        except ValueError:
+            print("Ошибка: введите корректное число. Попробуйте снова.")
+
+
+def get_int(prompt: str) -> int:
+    """Запрашивает целое число с проверкой."""
+    while True:
+        raw = input(prompt).strip()
+        try:
+            return int(raw)
+        except ValueError:
+            print("Ошибка: введите целое число. Попробуйте снова.")
+
+
+def get_positive_int(prompt: str) -> int:
+    """Запрашивает положительное целое число."""
+    while True:
+        value = get_int(prompt)
+        if value <= 0:
+            print("Ошибка: число должно быть положительным. Попробуйте снова.")
+            continue
+        return value
+
+
+def get_non_empty_string(prompt: str) -> str:
+    """Запрашивает непустую строку."""
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+        print("Ошибка: строка не может быть пустой. Попробуйте снова.")
+
+
+def pause() -> None:
+    input("\nНажмите Enter, чтобы вернуться в меню...")
+
+
+# ============================================================
+# ВАРИАНТ 1. КОНСОЛЬНЫЙ КАЛЬКУЛЯТОР
+# ============================================================
+
+def variant1_calculator() -> None:
+    print("\n" + "=" * 50)
+    print("ВАРИАНТ 1. КОНСОЛЬНЫЙ КАЛЬКУЛЯТОР")
+    print("=" * 50)
+    print("Операции: +  -  *  /  //  %  ^")
+
+    a = get_float("Введите первое число: ")
+    op = input("Введите операцию: ").strip()
+    b = get_float("Введите второе число: ")
+
+    if op == "+":
+        result = a + b
+    elif op == "-":
+        result = a - b
+    elif op == "*":
+        result = a * b
+    elif op == "/":
+        if b == 0:
+            print("Ошибка: деление на ноль невозможно.")
+            pause()
+            return
+        result = a / b
+    elif op == "//":
+        if b == 0:
+            print("Ошибка: целочисленное деление на ноль невозможно.")
+            pause()
+            return
+        result = a // b
+    elif op == "%":
+        if b == 0:
+            print("Ошибка: остаток от деления на ноль невозможен.")
+            pause()
+            return
+        result = a % b
+    elif op == "^":
+        result = a ** b
+    else:
+        print(f"Ошибка: неизвестная операция '{op}'.")
+        pause()
+        return
+
+    print(f"Результат: {result}")
+    pause()
+
+
+# ============================================================
+# ВАРИАНТ 2. КОНВЕРТЕР ЕДИНИЦ
+# ============================================================
+
+def variant2_converter() -> None:
+    print("\n" + "=" * 50)
+    print("ВАРИАНТ 2. КОНВЕРТЕР ЕДИНИЦ")
+    print("=" * 50)
+    print("1. Градус Цельсия -> Градус Фаренгейта")
+    print("2. Километры -> Мили")
+    print("3. Килограммы -> Фунты")
+    print("4. Метры -> Футы")
+    print("5. Мили -> Километры")
+    print("6. Фунты -> Килограммы")
+
+    choice = input("Ваш выбор: ").strip()
+
+    if choice == "1":
+        c = get_float("Введите температуру: ")
+        f = c * 9 / 5 + 32
+        print(f"{c} C = {f} F")
+    elif choice == "2":
+        km = get_float("Введите расстояние в километрах: ")
+        miles = km * 0.621371
+        print(f"{km} км = {miles} миль")
+    elif choice == "3":
+        kg = get_float("Введите массу в килограммах: ")
+        pounds = kg * 2.20462
+        print(f"{kg} кг = {pounds} фунтов")
+    elif choice == "4":
+        m = get_float("Введите длину в метрах: ")
+        feet = m * 3.28084
+        print(f"{m} м = {feet} футов")
+    elif choice == "5":
+        miles = get_float("Введите расстояние в милях: ")
+        km = miles / 0.621371
+        print(f"{miles} миль = {km} км")
+    elif choice == "6":
+        pounds = get_float("Введите массу в фунтах: ")
+        kg = pounds / 2.20462
+        print(f"{pounds} фунтов = {kg} кг")
+    else:
+        print(f"Ошибка: неизвестный номер преобразования '{choice}'.")
+
+    pause()
+
+
+# ============================================================
+# ВАРИАНТ 3. ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА
+# ============================================================
+
+def is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    d = 3
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 2
+    return True
+
+
+def count_digits(n: int) -> int:
+    return len(str(abs(n)))
+
+
+def variant3_number_check() -> None:
+    print("\n" + "=" * 50)
+    print("ВАРИАНТ 3. ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА")
+    print("=" * 50)
+
+    number = get_int("Введите число: ")
+
+    if number > 0:
+        sign = "Положительное: да"
+    elif number < 0:
+        sign = "Положительное: нет (отрицательное)"
+    else:
+        sign = "Положительное: нет (ноль)"
+
+    print("\n" + "-" * 40)
+    print(f"Ваше число: {number}")
+    print(sign)
+    print(f"Четное: {'да' if number % 2 == 0 else 'нет'}")
+    print(f"Делится на 3: {'да' if number % 3 == 0 else 'нет'}")
+    print(f"Делится на 5: {'да' if number % 5 == 0 else 'нет'}")
+    print(f"Простое: {'да' if is_prime(number) else 'нет'}")
+    print(f"Количество цифр: {count_digits(number)}")
+    print("-" * 40)
+
+    pause()
+
+
+# ============================================================
+# ВАРИАНТ 4. РАСЧЁТ СТОИМОСТИ ПОКУПКИ
+# ============================================================
+
+def get_discount_percent(total: float) -> float:
+    if total >= 15000:
+        return 15.0
+    if total >= 10000:
+        return 10.0
+    if total >= 5000:
+        return 5.0
+    return 0.0
+
+
+def format_money(value: float) -> str:
+    return f"{value:.2f}"
+
+
+def variant4_purchase() -> None:
+    print("\n" + "=" * 50)
+    print("ВАРИАНТ 4. РАСЧЁТ СТОИМОСТИ ПОКУПКИ")
+    print("=" * 50)
+
+    product_name = get_non_empty_string("Товар: ")
+    price = get_float("Цена: ", allow_negative=False)
+    quantity = get_positive_int("Количество: ")
+
+    subtotal = price * quantity
+    discount_percent = get_discount_percent(subtotal)
+    discount_amount = subtotal * discount_percent / 100.0
+    final_price = subtotal - discount_amount
+
+    print("\n" + "-" * 50)
+    print(f"Товар: {product_name}")
+    print(f"Цена за единицу: {format_money(price)}")
+    print(f"Количество: {quantity}")
+    print("-" * 50)
+    print(f"Исходная стоимость: {format_money(subtotal)}")
+    print(f"Скидка в процентах: {discount_percent:.0f}%")
+    print(f"Скидка в рублях: {format_money(discount_amount)}")
+    print(f"Итоговая стоимость: {format_money(final_price)}")
+    print("-" * 50)
+
+    # Дополнительный функционал
+    print("\nДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ:")
+    print(f"Средняя цена за единицу: {format_money(final_price / quantity)}")
+    print(f"Экономия: {format_money(discount_amount)}")
+
+    pause()
+
+
+# ============================================================
+# ГЛАВНОЕ МЕНЮ
+# ============================================================
+
+def main() -> None:
+    while True:
+        print("\n" + "=" * 50)
+        print("ПРАКТИЧЕСКАЯ РАБОТА 1 — ГЛАВНОЕ МЕНЮ")
+        print("=" * 50)
+        print("1. Консольный калькулятор (Вариант 1)")
+        print("2. Конвертер единиц (Вариант 2)")
+        print("3. Проверка характеристик числа (Вариант 3)")
+        print("4. Расчёт стоимости покупки (Вариант 4)")
+        print("0. Выход")
+
+        choice = input("Выберите пункт меню: ").strip()
+
+        if choice == "1":
+            variant1_calculator()
+        elif choice == "2":
+            variant2_converter()
+        elif choice == "3":
+            variant3_number_check()
+        elif choice == "4":
+            variant4_purchase()
+        elif choice == "0":
+            print("Выход из программы. До свидания!")
+            break
+        else:
+            print("Ошибка: неизвестный пункт меню. Попробуйте снова.")
+
+
+if __name__ == "__main__":
+    main()
