@@ -1,13 +1,25 @@
 # -*- coding: utf-8 -*-
 """
-Практическая работа 1.
+Практические работы 1–3.
 Все варианты (1–4) в одном консольном приложении.
 """
+
+import argparse
+from datetime import datetime
 
 
 # ============================================================
 # ОБЩИЕ ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 # ============================================================
+
+def log_error(exc: Exception, message: str) -> None:
+    """Записывает ошибку в errors.log в режиме добавления."""
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open("errors.log", "a", encoding="utf-8") as f:
+        f.write(f"[{timestamp}] {type(exc).__name__}:\n")
+        f.write(f"{exc}\n")
+        f.write(f"Message: {message}\n\n")
+
 
 def get_float(prompt: str, allow_negative: bool = True) -> float:
     """Запрашивает число с плавающей точкой с проверкой."""
@@ -143,6 +155,48 @@ def variant1_calculator() -> None:
     pause()
 
 
+def run_calculator_cli(args) -> None:
+    """CLI-режим калькулятора (Вариант 1, ПР3)."""
+    operations = {
+        "add": lambda a, b: a + b,
+        "subtract": lambda a, b: a - b,
+        "multiply": lambda a, b: a * b,
+        "divide": lambda a, b: a / b,
+    }
+
+    try:
+        a = float(args.first)
+        b = float(args.second)
+    except ValueError as exc:
+        log_error(exc, "Error while converting input to float.")
+        print("Ошибка: некорректный ввод числа.")
+        return
+
+    if args.operation not in operations:
+        exc = ValueError(f"Unknown operation: {args.operation}")
+        log_error(exc, "Error while selecting mathematical operation.")
+        print(f"Ошибка: неизвестная операция '{args.operation}'.")
+        return
+
+    try:
+        result = operations[args.operation](a, b)
+    except ZeroDivisionError as exc:
+        log_error(exc, "Error while performing division.")
+        print("Ошибка: деление на ноль невозможно.")
+        return
+
+    precision = args.precision if args.precision is not None else 2
+    result_str = f"{result:.{precision}f}"
+
+    if args.verbose:
+        print(f"First number: {a}")
+        print(f"Second number: {b}")
+        print(f"Operation: {args.operation}")
+        print(f"Result: {result_str}")
+    else:
+        print(f"Result: {result_str}")
+
+
 # ============================================================
 # ВАРИАНТ 2. КОНВЕРТЕР ЕДИНИЦ
 # ============================================================
@@ -154,8 +208,7 @@ def read_converter_choice() -> str:
         choice = input("Ваш выбор: ").strip()
         if choice in allowed:
             return choice
-        print("Ошибка: неизвестный номер преобразования. "
-              "Допустимы: 1–8")
+        print("Ошибка: неизвестный номер преобразования. Допустимы: 1–8")
 
 
 def ask_continue_converter() -> bool:
@@ -228,6 +281,53 @@ def variant2_converter() -> None:
             break
 
     pause()
+
+
+def run_converter_cli(args) -> None:
+    """CLI-режим конвертера (Вариант 2, ПР3)."""
+    conversions = {
+        "celsius-fahrenheit": ("Celsius -> Fahrenheit", lambda x: x * 9 / 5 + 32),
+        "km-miles": ("Kilometers -> Miles", lambda x: x * 0.621371),
+        "kg-pounds": ("Kilograms -> Pounds", lambda x: x * 2.20462),
+        "m-feet": ("Meters -> Feet", lambda x: x * 3.28084),
+        "liters-gallons": ("Liters -> Gallons", lambda x: x * 0.264172),
+    }
+
+    if args.list:
+        print("Доступные преобразования:")
+        for key, (title, _) in conversions.items():
+            print(f"  {key} — {title}")
+        return
+
+    if args.conversion is None:
+        exc = ValueError("Conversion type is required.")
+        log_error(exc, "Error while selecting conversion type.")
+        print("Ошибка: не указан тип преобразования. Используйте --conversion.")
+        return
+
+    if args.conversion not in conversions:
+        exc = ValueError(f"Unknown conversion: {args.conversion}")
+        log_error(exc, "Error while selecting conversion type.")
+        print(f"Ошибка: неизвестный тип преобразования '{args.conversion}'.")
+        return
+
+    try:
+        value = float(args.value)
+    except ValueError as exc:
+        log_error(exc, "Error while converting input to float.")
+        print("Ошибка: некорректное входное значение.")
+        return
+
+    title, func = conversions[args.conversion]
+    result = func(value)
+    precision = args.precision if args.precision is not None else 2
+    result_str = f"{result:.{precision}f}"
+
+    print(f"Input value: {value}")
+    print(f"Conversion: {title}")
+    print(f"Result: {result_str}")
+
+
 # ============================================================
 # ВАРИАНТ 3. ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА
 # ============================================================
@@ -307,6 +407,44 @@ def variant3_number_check() -> None:
     pause()
 
 
+def run_number_cli(args) -> None:
+    """CLI-режим анализа числа (Вариант 3, ПР3)."""
+    try:
+        number = int(args.number)
+    except ValueError as exc:
+        log_error(exc, "Error while converting input to int.")
+        print("Ошибка: некорректный ввод числа.")
+        return
+
+    print(f"Number: {number}")
+
+    if args.all:
+        print(f"Positive: {'Yes' if number > 0 else 'No'}")
+        print(f"Even: {'Yes' if number % 2 == 0 else 'No'}")
+        print(f"Divisible by 3: {'Yes' if number % 3 == 0 else 'No'}")
+        print(f"Divisible by 5: {'Yes' if number % 5 == 0 else 'No'}")
+        print(f"Prime: {'Yes' if is_prime(number) else 'No'}")
+        print(f"Perfect square: {'Yes' if is_perfect_square(number) else 'No'}")
+        print(f"Number of digits: {count_digits(number)}")
+        return
+
+    if args.prime:
+        print(f"Prime: {'Yes' if is_prime(number) else 'No'}")
+    if args.even:
+        print(f"Even: {'Yes' if number % 2 == 0 else 'No'}")
+    if args.square:
+        print(f"Perfect square: {'Yes' if is_perfect_square(number) else 'No'}")
+
+    if not (args.prime or args.even or args.square):
+        print(f"Positive: {'Yes' if number > 0 else 'No'}")
+        print(f"Even: {'Yes' if number % 2 == 0 else 'No'}")
+        print(f"Divisible by 3: {'Yes' if number % 3 == 0 else 'No'}")
+        print(f"Divisible by 5: {'Yes' if number % 5 == 0 else 'No'}")
+        print(f"Prime: {'Yes' if is_prime(number) else 'No'}")
+        print(f"Perfect square: {'Yes' if is_perfect_square(number) else 'No'}")
+        print(f"Number of digits: {count_digits(number)}")
+
+
 # ============================================================
 # ВАРИАНТ 4. РАСЧЁТ СТОИМОСТИ ПОКУПКИ
 # ============================================================
@@ -379,11 +517,67 @@ def variant4_purchase() -> None:
 
     pause()
 
+
+def run_purchase_cli(args) -> None:
+    """CLI-режим расчёта покупки (Вариант 4, ПР3)."""
+    try:
+        price = float(args.price)
+        if price < 0:
+            raise ValueError("Price must be non-negative.")
+    except ValueError as exc:
+        log_error(exc, "Error while converting price to float.")
+        print("Ошибка: некорректная цена.")
+        return
+
+    try:
+        quantity = int(args.quantity)
+        if quantity <= 0:
+            raise ValueError("Quantity must be positive.")
+    except ValueError as exc:
+        log_error(exc, "Error while converting quantity to int.")
+        print("Ошибка: некорректное количество.")
+        return
+
+    try:
+        discount = float(args.discount) if args.discount is not None else None
+        if discount is not None and not (0 <= discount <= 100):
+            raise ValueError("Discount must be between 0 and 100.")
+    except ValueError as exc:
+        log_error(exc, "Error while validating discount.")
+        print("Ошибка: некорректный размер скидки.")
+        return
+
+    subtotal = price * quantity
+
+    if discount is None:
+        discount = get_discount_percent(subtotal)
+
+    discount_amount = subtotal * discount / 100.0
+    final_price = subtotal - discount_amount
+    currency = args.currency
+
+    print(f"Product: {args.name}")
+    print(f"Price: {price}")
+    print(f"Quantity: {quantity}")
+    print(f"\nTotal price: {subtotal:.2f} {currency}")
+    print(f"Discount: {discount:.0f}%")
+    print(f"Discount amount: {discount_amount:.2f} {currency}")
+    print(f"Final price: {final_price:.2f} {currency}")
+
+    if args.verbose:
+        print("\n--- Подробная информация ---")
+        print(f"Цена за единицу: {price:.2f} {currency}")
+        print(f"Количество: {quantity}")
+        print(f"Скидка: {discount:.0f}%")
+        print(f"Экономия: {discount_amount:.2f} {currency}")
+        print(f"Средняя цена за единицу: {final_price / quantity:.2f} {currency}")
+
+
 # ============================================================
-# ГЛАВНОЕ МЕНЮ
+# ГЛАВНОЕ МЕНЮ (ИНТЕРАКТИВНЫЙ РЕЖИМ)
 # ============================================================
 
-def main() -> None:
+def interactive_menu() -> None:
     while True:
         print("\n" + "=" * 50)
         print("ПРАКТИЧЕСКАЯ РАБОТА 1 — ГЛАВНОЕ МЕНЮ")
@@ -409,6 +603,69 @@ def main() -> None:
             break
         else:
             print("Ошибка: неизвестный пункт меню. Попробуйте снова.")
+
+
+# ============================================================
+# ARGPARSE
+# ============================================================
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Практические работы №1–№3: калькулятор, конвертер, анализ числа, покупка."
+    )
+    subparsers = parser.add_subparsers(dest="command")
+
+    p1 = subparsers.add_parser("calc", help="Калькулятор (Вариант 1)")
+    p1.add_argument("first", help="Первое число")
+    p1.add_argument("second", help="Второе число")
+    p1.add_argument("--operation", required=True,
+                    choices=["add", "subtract", "multiply", "divide"],
+                    help="Математическая операция")
+    p1.add_argument("--precision", type=int, default=2,
+                    help="Количество знаков после запятой")
+    p1.add_argument("--verbose", action="store_true",
+                    help="Подробный вывод")
+
+    p2 = subparsers.add_parser("convert", help="Конвертер единиц (Вариант 2)")
+    p2.add_argument("value", nargs="?", help="Преобразуемое значение")
+    p2.add_argument("--conversion", help="Тип преобразования")
+    p2.add_argument("--precision", type=int, default=2,
+                    help="Количество знаков после запятой")
+    p2.add_argument("--list", action="store_true",
+                    help="Показать список преобразований")
+
+    p3 = subparsers.add_parser("number", help="Анализ числа (Вариант 3)")
+    p3.add_argument("number", help="Анализируемое число")
+    p3.add_argument("--prime", action="store_true", help="Проверить на простоту")
+    p3.add_argument("--even", action="store_true", help="Проверить чётность")
+    p3.add_argument("--square", action="store_true", help="Проверить полный квадрат")
+    p3.add_argument("--all", action="store_true", help="Полный анализ")
+
+    p4 = subparsers.add_parser("purchase", help="Расчёт покупки (Вариант 4)")
+    p4.add_argument("name", help="Название товара")
+    p4.add_argument("price", help="Цена товара")
+    p4.add_argument("--quantity", required=True, help="Количество товара")
+    p4.add_argument("--discount", help="Скидка в процентах")
+    p4.add_argument("--currency", default="RUB", help="Валюта")
+    p4.add_argument("--verbose", action="store_true", help="Подробный вывод")
+
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if args.command == "calc":
+        run_calculator_cli(args)
+    elif args.command == "convert":
+        run_converter_cli(args)
+    elif args.command == "number":
+        run_number_cli(args)
+    elif args.command == "purchase":
+        run_purchase_cli(args)
+    else:
+        interactive_menu()
 
 
 if __name__ == "__main__":
