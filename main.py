@@ -251,11 +251,27 @@ def count_digits(n: int) -> int:
     return len(str(abs(n)))
 
 
-def variant3_number_check() -> None:
-    print("\n" + "=" * 50)
-    print("ВАРИАНТ 3. ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА")
-    print("=" * 50)
+def is_perfect_square(n: int) -> bool:
+    """Проверяет, является ли число полным квадратом."""
+    if n < 0:
+        return False
+    root = int(n ** 0.5)
+    return root * root == n
 
+
+def ask_continue_number() -> bool:
+    """Спрашивает, проверить ли ещё одно число."""
+    while True:
+        answer = input("Проверить ещё одно число? (да/нет): ").strip().lower()
+        if answer == "да":
+            return True
+        if answer == "нет":
+            return False
+        print("Ошибка: введите 'да' или 'нет'.")
+
+
+def perform_one_number_check() -> None:
+    """Анализирует одно число."""
     number = get_int("Введите число: ")
 
     if number > 0:
@@ -273,7 +289,20 @@ def variant3_number_check() -> None:
     print(f"Делится на 5: {'да' if number % 5 == 0 else 'нет'}")
     print(f"Простое: {'да' if is_prime(number) else 'нет'}")
     print(f"Количество цифр: {count_digits(number)}")
+    print(f"Полный квадрат: {'да' if is_perfect_square(number) else 'нет'}")
     print("-" * 40)
+
+
+def variant3_number_check() -> None:
+    print("\n" + "=" * 50)
+    print("ВАРИАНТ 3. ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА")
+    print("=" * 50)
+
+    while True:
+        perform_one_number_check()
+        if not ask_continue_number():
+            print("Работа программы завершена.")
+            break
 
     pause()
 
