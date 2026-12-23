@@ -325,38 +325,59 @@ def format_money(value: float) -> str:
     return f"{value:.2f}"
 
 
+def ask_add_more_product() -> bool:
+    """Спрашивает, добавить ли ещё один товар."""
+    while True:
+        answer = input("Добавить ещё один товар? (да/нет): ").strip().lower()
+        if answer == "да":
+            return True
+        if answer == "нет":
+            return False
+        print("Ошибка: введите 'да' или 'нет'.")
+
+
+def read_product() -> tuple:
+    """Запрашивает данные одного товара с проверками."""
+    name = get_non_empty_string("Товар: ")
+    price = get_float("Цена: ", allow_negative=False)
+    quantity = get_positive_int("Количество: ")
+    return name, price, quantity
+
+
 def variant4_purchase() -> None:
     print("\n" + "=" * 50)
     print("ВАРИАНТ 4. РАСЧЁТ СТОИМОСТИ ПОКУПКИ")
     print("=" * 50)
 
-    product_name = get_non_empty_string("Товар: ")
-    price = get_float("Цена: ", allow_negative=False)
-    quantity = get_positive_int("Количество: ")
+    products = []
 
-    subtotal = price * quantity
+    while True:
+        name, price, quantity = read_product()
+        products.append((name, price, quantity))
+
+        if not ask_add_more_product():
+            break
+
+    subtotal = 0.0
+    print("\n" + "-" * 50)
+    print("СОСТАВ ПОКУПКИ:")
+    for name, price, quantity in products:
+        item_total = price * quantity
+        subtotal += item_total
+        print(f"{name}: {format_money(item_total)}")
+
     discount_percent = get_discount_percent(subtotal)
     discount_amount = subtotal * discount_percent / 100.0
     final_price = subtotal - discount_amount
 
-    print("\n" + "-" * 50)
-    print(f"Товар: {product_name}")
-    print(f"Цена за единицу: {format_money(price)}")
-    print(f"Количество: {quantity}")
     print("-" * 50)
-    print(f"Исходная стоимость: {format_money(subtotal)}")
+    print(f"Общая стоимость: {format_money(subtotal)}")
     print(f"Скидка в процентах: {discount_percent:.0f}%")
-    print(f"Скидка в рублях: {format_money(discount_amount)}")
+    print(f"Размер скидки: {format_money(discount_amount)}")
     print(f"Итоговая стоимость: {format_money(final_price)}")
     print("-" * 50)
 
-    # Дополнительный функционал
-    print("\nДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ:")
-    print(f"Средняя цена за единицу: {format_money(final_price / quantity)}")
-    print(f"Экономия: {format_money(discount_amount)}")
-
     pause()
-
 
 # ============================================================
 # ГЛАВНОЕ МЕНЮ
