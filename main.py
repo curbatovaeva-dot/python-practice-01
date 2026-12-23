@@ -147,18 +147,40 @@ def variant1_calculator() -> None:
 # ВАРИАНТ 2. КОНВЕРТЕР ЕДИНИЦ
 # ============================================================
 
-def variant2_converter() -> None:
-    print("\n" + "=" * 50)
-    print("ВАРИАНТ 2. КОНВЕРТЕР ЕДИНИЦ")
-    print("=" * 50)
-    print("1. Градус Цельсия -> Градус Фаренгейта")
+def read_converter_choice() -> str:
+    """Запрашивает номер преобразования с проверкой."""
+    allowed = ("1", "2", "3", "4", "5", "6", "7", "8")
+    while True:
+        choice = input("Ваш выбор: ").strip()
+        if choice in allowed:
+            return choice
+        print("Ошибка: неизвестный номер преобразования. "
+              "Допустимы: 1–8")
+
+
+def ask_continue_converter() -> bool:
+    """Спрашивает, продолжить ли преобразования."""
+    while True:
+        answer = input("Выполнить ещё одно преобразование? (да/нет): ").strip().lower()
+        if answer == "да":
+            return True
+        if answer == "нет":
+            return False
+        print("Ошибка: введите 'да' или 'нет'.")
+
+
+def perform_one_conversion() -> None:
+    """Выполняет одно преобразование."""
+    print("\n1. Градус Цельсия -> Градус Фаренгейта")
     print("2. Километры -> Мили")
     print("3. Килограммы -> Фунты")
     print("4. Метры -> Футы")
     print("5. Мили -> Километры")
     print("6. Фунты -> Килограммы")
+    print("7. Литры -> Галлоны")
+    print("8. Мегабайты -> Гигабайты")
 
-    choice = input("Ваш выбор: ").strip()
+    choice = read_converter_choice()
 
     if choice == "1":
         c = get_float("Введите температуру: ")
@@ -184,12 +206,28 @@ def variant2_converter() -> None:
         pounds = get_float("Введите массу в фунтах: ")
         kg = pounds / 2.20462
         print(f"{pounds} фунтов = {kg} кг")
-    else:
-        print(f"Ошибка: неизвестный номер преобразования '{choice}'.")
+    elif choice == "7":
+        liters = get_float("Введите объём в литрах: ")
+        gallons = liters * 0.264172
+        print(f"{liters} л = {gallons} галлонов")
+    elif choice == "8":
+        mb = get_float("Введите объём в мегабайтах: ")
+        gb = mb / 1024
+        print(f"{mb} МБ = {gb} ГБ")
+
+
+def variant2_converter() -> None:
+    print("\n" + "=" * 50)
+    print("ВАРИАНТ 2. КОНВЕРТЕР ЕДИНИЦ")
+    print("=" * 50)
+
+    while True:
+        perform_one_conversion()
+        if not ask_continue_converter():
+            print("Работа программы завершена.")
+            break
 
     pause()
-
-
 # ============================================================
 # ВАРИАНТ 3. ПРОВЕРКА ХАРАКТЕРИСТИК ЧИСЛА
 # ============================================================
