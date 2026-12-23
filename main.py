@@ -60,15 +60,43 @@ def pause() -> None:
 # ВАРИАНТ 1. КОНСОЛЬНЫЙ КАЛЬКУЛЯТОР
 # ============================================================
 
-def variant1_calculator() -> None:
-    print("\n" + "=" * 50)
-    print("ВАРИАНТ 1. КОНСОЛЬНЫЙ КАЛЬКУЛЯТОР")
-    print("=" * 50)
-    print("Операции: +  -  *  /  //  %  ^")
+def read_calc_number(prompt: str) -> float:
+    """Запрашивает число для калькулятора с проверкой."""
+    while True:
+        raw = input(prompt).strip().replace(",", ".")
+        try:
+            return float(raw)
+        except ValueError:
+            print("Ошибка: некорректный ввод числа. Попробуйте снова.")
 
-    a = get_float("Введите первое число: ")
-    op = input("Введите операцию: ").strip()
-    b = get_float("Введите второе число: ")
+
+def read_calc_operation() -> str:
+    """Запрашивает операцию калькулятора с проверкой."""
+    allowed = ("+", "-", "*", "/", "//", "%", "^")
+    while True:
+        op = input("Введите операцию: ").strip()
+        if op in allowed:
+            return op
+        print("Ошибка: неправильная математическая операция. "
+              "Допустимы: + - * / // % ^")
+
+
+def ask_continue_calc() -> bool:
+    """Спрашивает, продолжить ли вычисления."""
+    while True:
+        answer = input("Хотите выполнить ещё одну операцию? (да/нет): ").strip().lower()
+        if answer == "да":
+            return True
+        if answer == "нет":
+            return False
+        print("Ошибка: введите 'да' или 'нет'.")
+
+
+def perform_one_calculation() -> None:
+    """Выполняет одно вычисление с обработкой ошибок."""
+    a = read_calc_number("Введите первое число: ")
+    op = read_calc_operation()
+    b = read_calc_number("Введите второе число: ")
 
     if op == "+":
         result = a + b
@@ -79,29 +107,39 @@ def variant1_calculator() -> None:
     elif op == "/":
         if b == 0:
             print("Ошибка: деление на ноль невозможно.")
-            pause()
             return
         result = a / b
     elif op == "//":
         if b == 0:
             print("Ошибка: целочисленное деление на ноль невозможно.")
-            pause()
             return
         result = a // b
     elif op == "%":
         if b == 0:
             print("Ошибка: остаток от деления на ноль невозможен.")
-            pause()
             return
         result = a % b
     elif op == "^":
         result = a ** b
     else:
         print(f"Ошибка: неизвестная операция '{op}'.")
-        pause()
         return
 
-    print(f"Результат: {result}")
+    print(f"\nРезультат: {result}\n")
+
+
+def variant1_calculator() -> None:
+    print("\n" + "=" * 50)
+    print("ВАРИАНТ 1. КОНСОЛЬНЫЙ КАЛЬКУЛЯТОР")
+    print("=" * 50)
+    print("Операции: +  -  *  /  //  %  ^")
+
+    while True:
+        perform_one_calculation()
+        if not ask_continue_calc():
+            print("Работа программы завершена.")
+            break
+
     pause()
 
 
